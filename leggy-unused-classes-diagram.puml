@@ -1,0 +1,334 @@
+@startuml Legy - Unused Classes & Recommendations
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 10
+skinparam packageFontSize 12
+
+package "Recommendation Context (AI)" {
+    class RecommendationClient {
+        + getRecommendedProducts(userId: String) : List<FullProductRecommendationDTO>
+        + getRecommendedRestaurants(userId: String) : List<FullRestaurantRecommendationDTO>
+    }
+    
+    class FullProductRecommendationDTO {
+        - String restaurantId
+        - List<ProductDTO> products
+    }
+    
+    class FullRestaurantRecommendationDTO {
+        - String id
+        - String name
+        - String adresse
+        - String availability
+        - Integer averagePreparingTime
+        - Double averageRating
+        - Double commission
+        - String description
+        - String email
+        - String mainCuisineType
+        - String internationalCuisine
+        - Double longitude
+        - Double latitude
+        - String logo
+        - Boolean pickup
+        - int ratingCount
+    }
+    
+    class SearchHistoryEntity {
+        - String id
+        - String clientId
+        - String keyword
+        - Instant searchedAt
+    }
+    
+    class SearchEvent {
+        - String clientId
+        - String keyword
+        - Instant timestamp
+    }
+}
+
+package "Restaurant Context - Additional Classes" {
+    class Ingredient {
+        - String id
+        - String name
+        - Category category
+        - String createdby
+        - String restaurantId
+        - String productId
+        + getCategoryId() : String
+    }
+    
+    class Supplement {
+        - String id
+        - String name
+        - double price
+        - String description
+        - String createdby
+        - String restaurantId
+    }
+    
+    class OpeningHour {
+        - DayOfWeek day
+        - List<OpeningInterval> intervals
+        - boolean closed
+    }
+    
+    class OpeningInterval {
+        - LocalTime startTime
+        - LocalTime endTime
+    }
+    
+    class UserPreference {
+        - String userId
+        - List<String> favoriteCuisines
+        - List<String> dietaryRestrictions
+        - Double maxPriceRange
+        - Integer maxDeliveryTime
+    }
+    
+    class RestaurantStatus {
+        - String status
+        - String reason
+        - LocalDateTime updatedAt
+    }
+}
+
+package "Ordering Context - Additional Classes" {
+    class OrderIssue {
+        - String id
+        - String orderId
+        - String issueType
+        - String description
+        - String reportedBy
+        - LocalDateTime reportedAt
+        - IssueStatus status
+    }
+    
+    class TrackingStatus {
+        - String orderId
+        - OrderStatus currentStatus
+        - LocalDateTime lastUpdated
+        - String location
+        - String estimatedDeliveryTime
+    }
+    
+    class DeliveryMode {
+        - String mode
+        - Double fee
+        - Integer estimatedTime
+    }
+    
+    class OrderReport {
+        - String orderId
+        - String reportType
+        - String description
+        - LocalDateTime createdAt
+        - String reportedBy
+    }
+}
+
+package "Payment Context - Additional Classes" {
+    class PaymentCalendar {
+        - String id
+        - Date dueDate
+        - List<Payment> payments
+    }
+    
+    class InvestmentTypeDefinition {
+        - String id
+        - String name
+        - String description
+        - Map<String, Object> fields
+        - Map<String, Object> validationRules
+    }
+    
+    class PaymentMethodType {
+        - String type
+        - String description
+        - Boolean requiresValidation
+    }
+    
+    class PaymentType {
+        - String type
+        - String description
+        - Boolean isRecurring
+    }
+    
+    class PaymentStatus {
+        - String status
+        - String description
+        - Boolean isFinal
+    }
+    
+    class RecurrenceType {
+        - String type
+        - String description
+        - Integer intervalDays
+    }
+}
+
+package "Analytics Context (Future)" {
+    class AnalyticsEvent {
+        - String id
+        - String eventType
+        - String userId
+        - Map<String, Object> data
+        - LocalDateTime timestamp
+    }
+    
+    class KPIMetric {
+        - String id
+        - String name
+        - String description
+        - String metricType
+        - Double value
+        - LocalDateTime calculatedAt
+    }
+    
+    class UserEngagement {
+        - String userId
+        - Integer sessionCount
+        - Integer orderCount
+        - Double averageOrderValue
+        - LocalDateTime lastActivity
+    }
+}
+
+package "Social Context (Future)" {
+    class Story {
+        - String id
+        - String userId
+        - String content
+        - String mediaUrl
+        - LocalDateTime createdAt
+        - LocalDateTime expiresAt
+        - List<String> viewers
+    }
+    
+    class Reel {
+        - String id
+        - String userId
+        - String videoUrl
+        - String caption
+        - LocalDateTime createdAt
+        - Integer likesCount
+        - Integer commentsCount
+    }
+    
+    class UserInteraction {
+        - String id
+        - String fromUserId
+        - String toUserId
+        - String interactionType
+        - String contentId
+        - LocalDateTime createdAt
+    }
+}
+
+package "Support Context (Future)" {
+    class Complaint {
+        - String id
+        - String userId
+        - String orderId
+        - String complaintType
+        - String description
+        - ComplaintStatus status
+        - LocalDateTime createdAt
+        - LocalDateTime resolvedAt
+    }
+    
+    class FraudAlert {
+        - String id
+        - String userId
+        - String alertType
+        - String description
+        - FraudSeverity severity
+        - LocalDateTime detectedAt
+        - Boolean isResolved
+    }
+    
+    class SupportTicket {
+        - String id
+        - String userId
+        - String subject
+        - String description
+        - TicketPriority priority
+        - TicketStatus status
+        - LocalDateTime createdAt
+        - LocalDateTime updatedAt
+    }
+}
+
+package "Shared Enums & Value Objects" {
+    enum IssueStatus {
+        OPEN
+        IN_PROGRESS
+        RESOLVED
+        CLOSED
+    }
+    
+    enum ComplaintStatus {
+        PENDING
+        INVESTIGATING
+        RESOLVED
+        REJECTED
+    }
+    
+    enum FraudSeverity {
+        LOW
+        MEDIUM
+        HIGH
+        CRITICAL
+    }
+    
+    enum TicketPriority {
+        LOW
+        MEDIUM
+        HIGH
+        URGENT
+    }
+    
+    enum TicketStatus {
+        OPEN
+        ASSIGNED
+        IN_PROGRESS
+        RESOLVED
+        CLOSED
+    }
+}
+
+' Relationships
+ClientEntity ||--o{ SearchHistoryEntity : "searches"
+ClientEntity ||--o{ UserPreference : "has preferences"
+ClientEntity ||--o{ Story : "creates"
+ClientEntity ||--o{ Reel : "creates"
+ClientEntity ||--o{ UserInteraction : "interacts"
+ClientEntity ||--o{ Complaint : "files"
+ClientEntity ||--o{ SupportTicket : "creates"
+
+Order ||--o{ OrderIssue : "may have issues"
+Order ||--|| TrackingStatus : "tracked by"
+Order ||--|| DeliveryMode : "uses"
+
+Restaurant ||--o{ Ingredient : "has ingredients"
+Restaurant ||--o{ Supplement : "offers supplements"
+Restaurant ||--o{ OpeningHour : "has hours"
+Restaurant ||--|| RestaurantStatus : "has status"
+
+Product ||--o{ Ingredient : "contains"
+Product ||--o{ Supplement : "can have"
+
+Payment ||--o{ PaymentCalendar : "scheduled in"
+PaymentMethod ||--|| PaymentMethodType : "of type"
+Payment ||--|| PaymentType : "of type"
+Payment ||--|| PaymentStatus : "has status"
+Payment ||--|| RecurrenceType : "recurring type"
+
+Investment ||--|| InvestmentTypeDefinition : "of type"
+
+RecommendationClient ..> FullProductRecommendationDTO : "returns"
+RecommendationClient ..> FullRestaurantRecommendationDTO : "returns"
+
+@enduml

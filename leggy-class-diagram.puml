@@ -1,0 +1,203 @@
+@startuml Legy - Main Domain Classes
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam classFontSize 10
+skinparam packageFontSize 12
+
+package "User Context" {
+    abstract class UserEntity {
+        - String id
+        - String username
+        - String firstname
+        - String lastname
+        - String email
+        - String password
+        - String phoneNumber
+        - Double longitude
+        - Double latitude
+        - Status status
+        - String refreshToken
+        + getRole() : String
+    }
+    
+    class ClientEntity {
+        - String address
+        - AuthProvider provider
+        - String guestSessionId
+        + getRole() : String
+    }
+    
+    class LivreurEntity {
+        - String rib
+        - String matricule
+        - String address
+        - List<Shift> shifts
+        - Boolean isAssigned
+        + getRole() : String
+    }
+    
+    class RestaurantManagerEntity {
+        + getRole() : String
+    }
+}
+
+package "Restaurant Context" {
+    class Restaurant {
+        - String id
+        - String nom
+        - String adresse
+        - String telephone
+        - String email
+        - double longitude
+        - double latitude
+        - double averageRating
+        - int ratingCount
+        - MainCuisineType mainCuisineType
+        - InternationalCuisine internationalCuisine
+        - Double commission
+        - String managerId
+        - Boolean isAssigned
+        + addRating(score: int)
+        + replaceRating(oldScore: int, newScore: int)
+    }
+    
+    class Product {
+        - String id
+        - String restaurantId
+        - String name
+        - double pricePreCom
+        - double pricePostCom
+        - String description
+        - String categoryId
+        - String imageUrl
+        - ProductStatus status
+        - double averageRating
+        - int reviewCount
+    }
+    
+    class Menu {
+        - String id
+        - String name
+        - String description
+        - String restaurantId
+        - List<Category> categories
+    }
+    
+    class Category {
+        - String id
+        - String name
+        - String description
+    }
+}
+
+package "Ordering Context" {
+    class Order {
+        - String id
+        - List<OrderItem> items
+        - Double total
+        - Double amountGivenByClient
+        - ClientInfo client
+        - RestaurantInfo restaurant
+        - DeliveryInfo deliveryInfo
+        - String deliveryAddress
+        - OrderStatus orderStatus
+        - LivreurOrderStatus livreurStatus
+        - PaymentStatus paymentStatus
+        - PaymentMethod paymentMethod
+        - Double deliveryFee
+        - Instant createdAt
+        + toTrackingStatus() : TrackingStatus
+        + getChangeToReturn() : Double
+    }
+    
+    class OrderItem {
+        - String productId
+        - String productName
+        - int quantity
+        - Double unitPrice
+        - Double totalPrice
+    }
+}
+
+package "Delivery Context" {
+    class DeliveryOrder {
+        - String id
+        - ClientInfo client
+        - RestaurantInfo restaurant
+        - DeliveryInfo deliveryInfo
+        - List<OrderItem> items
+        - double total
+        - Date deliveredAt
+        - Double distanceKm
+        - Double deliveryDurationMinutes
+        - Boolean deliveredOnTime
+        - Long assignmentCount
+    }
+}
+
+package "Payment Context" {
+    class Payment {
+        - String id
+        - Double amount
+        - Date date
+        - PaymentMethod paymentMethod
+        - PaymentStatus status
+        - PaymentType type
+        - String beneficiary
+        - String currency
+        - String userId
+        - String paymentIntentId
+        - String stripeCustomerId
+    }
+    
+    class PaymentMethod {
+        - String id
+        - PaymentMethodType type
+        - String provider
+        - String holderName
+        - boolean isDefault
+        - LocalDate expirationDate
+        - String userId
+    }
+    
+    class Investment {
+        - String id
+        - String ref
+        - String investorName
+        - Double amount
+        - String description
+        - LocalDateTime date
+        - String email
+        - Double preMoneyValuation
+        - Double postMoneyValuation
+        - Double ownershipPercentage
+        - Double ROI
+    }
+}
+
+' Relationships
+UserEntity <|-- ClientEntity
+UserEntity <|-- LivreurEntity
+UserEntity <|-- RestaurantManagerEntity
+
+Restaurant ||--o{ Product : "has many"
+Restaurant ||--o{ Menu : "has many"
+Menu ||--o{ Category : "contains"
+Category ||--o{ Product : "categorizes"
+
+Order ||--o{ OrderItem : "contains"
+Order }o--|| ClientEntity : "placed by"
+Order }o--|| Restaurant : "from"
+
+DeliveryOrder }o--|| Order : "delivers"
+
+Payment }o--|| PaymentMethod : "uses"
+Payment }o--|| UserEntity : "belongs to"
+
+Restaurant }o--|| RestaurantManagerEntity : "managed by"
+
+@enduml
+
+
+
